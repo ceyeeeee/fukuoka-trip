@@ -1,5 +1,5 @@
 // 福岡旅遊手冊：分頁、每日行程、行李清單。純靜態網站，清單和地址只存在各自的手機（localStorage）。
-import {PHOTO,PLAN,G,SUM,HOME_Q,MARK,BACK} from './data.js?v=12241645';
+import {PHOTO,PLAN,G,SUM,HOME_Q,MARK,BACK,MAP,LANDMARK,MAPNOTE} from './data.js?v=12241721';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const ME=['阿QQ','阿蛋蛋'],DAYS=PLAN.map(x=>x[0]);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -24,20 +24,43 @@ const MODE=r=>{const n=r[1];if(/計程車/.test(n))return'計程車';if(/新幹�
 const mins=t=>{const[h,m]=t.split(':');return h*60+ +m},dur=m=>m>=60?`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分`:''}`:`${m} 分`;
 const FOOD=/早餐|午餐|晚餐|下午茶|咖啡|拉麵|鰻魚|一蘭|MILKHALL|華味鳥|天ぷら/;
 const STAY={13:'民宿',14:'民宿',15:'民宿',16:'民宿',17:'民宿'};
+
+// ---------- 每日小地圖（示意圖，不載入外部地圖） ----------
+const CATC={eat:'#e3a300',pic:'#3a9358',buy:'#f2602b',etc:'#a8968c'};
+function miniMap(d,rows,catOf){
+ const pts=rows.map(r=>({r,k:d+'-'+r[0],m:MAP[d+'-'+r[0]]})).filter(x=>x.m);
+ if(pts.length<2)return'';
+ const near=pts.length>3?[]:LANDMARK.filter(([a,o,,w])=>!w&&pts.some(p=>Math.hypot(p.m[0]-a,(p.m[1]-o)*0.83)<0.012));
+ const la=pts.map(p=>p.m[0]).concat(near.map(x=>x[0])),lo=pts.map(p=>p.m[1]).concat(near.map(x=>x[1]));let a0=Math.min(...la),a1=Math.max(...la),o0=Math.min(...lo),o1=Math.max(...lo);
+ const k=Math.cos(a0*Math.PI/180),W=340,P=30;
+ let sx=(o1-o0)*k||0.002,sy=(a1-a0)||0.002;const sc=Math.min((W-2*P*2.4)/sx,(230-2*P)/sy),H=Math.max(150,Math.round(sy*sc+2*P));
+ const cx=(o0+o1)/2,cy=(a0+a1)/2,X=o=>W/2+(o-cx)*k*sc,Y=a=>H/2-(a-cy)*sc;
+ const boxes=[],put=(x,y,t,size)=>{const w=t.length*size*0.95+4,h=size+4;
+  for(const [dx,dy,anc] of [[9,4,'start'],[-9,4,'end'],[0,-11,'middle'],[0,19,'middle'],[8,-6,'start'],[-8,-6,'end'],[8,15,'start'],[-8,15,'end']]){const bx=anc==='start'?x+dx:anc==='end'?x+dx-w:x-w/2,by=y+dy-size;
+   if(bx<1||bx+w>W-1||by<1||by+h>H-1)continue;if(boxes.some(b=>bx<b[0]+b[2]&&b[0]<bx+w&&by<b[1]+b[3]&&b[1]<by+h))continue;boxes.push([bx,by,w,h]);return{x:x+dx,y:y+dy,anc}}
+  return null};
+ pts.forEach(p=>{p.x=X(p.m[1]);p.y=Y(p.m[0]);boxes.push([p.x-8,p.y-8,16,16])});
+ const dl=pts.map(p=>put(p.x,p.y,p.m[2],12));
+ const lm=LANDMARK.filter(([a,o])=>{const x=X(o),y=Y(a);return x>10&&x<W-10&&y>10&&y<H-10&&!pts.some(p=>Math.hypot(p.m[0]-a,p.m[1]-o)<0.0015)}).map(([a,o,t,w])=>{const x=X(o),y=Y(a);if(w){const l=put(x,y-4,t,11);return l?`<text x="${l.x}" y="${l.y}" text-anchor="${l.anc}" class="wt">${t}</text>`:''}const l=put(x,y,t,11);return`<rect x="${x-3.5}" y="${y-3.5}" width="7" height="7" fill="#cbbab1"/>${l?`<text x="${l.x}" y="${l.y}" text-anchor="${l.anc}" class="lm">${t}</text>`:''}`}).join('');
+ const line=pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+ const dots=pts.map((p,i)=>{const c=CATC[catOf(p.r)]||CATC.etc,l=dl[i];return`<circle cx="${p.x}" cy="${p.y}" r="8" fill="${c}"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" class="n">${i+1}</text>${l?`<text x="${l.x}" y="${l.y}" text-anchor="${l.anc}" class="lb">${esc(p.m[2])}</text>`:''}`}).join('');
+ return`<figure class="mini"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="今天各站的相對位置">${lm}<polyline points="${line}" fill="none" stroke="#c9b6ab" stroke-width="2" stroke-dasharray="4 4"/>${dots}</svg><figcaption>示意圖，只看方向和遠近${MAPNOTE[d]?`。${MAPNOTE[d]}`:''}</figcaption></figure>`;
+}
 let day=null;
 function today(){const n=new Date();return n.getFullYear()===2027&&n.getMonth()===0&&DAYS.includes(n.getDate())?n.getDate():null}
 function dayBar(){$('dayBar').innerHTML=PLAN.map(([d,w,t])=>`<button type="button" role="tab" data-d="${d}" aria-selected="${d===day}">1/${d} 週${w}<small>${today()===d?'今天':t.split('、')[0]}</small></button>`).join('')}
 function renderDay(){
  const [d,w,title,rows,note]=PLAN.find(x=>x[0]===day),s=SUM[d],now=today()===day?new Date().getHours()*60+new Date().getMinutes():-1;
+ const catOf=r=>{const n=r[1];return r[4]===2?'go':FOOD.test(n)?'eat':PHOTO[d+'-'+r[0]]?'pic':r[4]===1?'buy':'etc'};let mapN=0;
  const li=rows.map(r=>{const [time,name,desc,q,kind=0]=r,key=d+'-'+time,g=G[key]||{},ph=PHOTO[key],mv=kind===2;
-  const cat=mv?'go':FOOD.test(name)?'eat':ph?'pic':kind===1?'buy':'etc';
+  const cat=catOf(r),mn=MAP[key]&&rows.filter(x=>MAP[d+'-'+x[0]]).length>1?++mapN:0;
   const md=mv?MODE(r):'',tags=[md&&!name.includes(md)?`<span class="tag m">${md}</span>`:'',ph&&cat!=='pic'?'<span class="tag p">必拍</span>':''].join('');
   const list=(g.t||g.p||[]).map(x=>`<li>${x}</li>`).join(''),photo=ph?`<p class="ph">📷 ${esc(ph[0])}</p><ul>${ph[1].map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
   const addr=BACK.includes(key)?`<div class="say"><b class="addr"></b><p class="hint"></p></div>`:'';
   const map=q&&(q!==HOME_Q||info.home)?`<a class="map" href="${mapUrl(q===HOME_Q?info.home:q)}">地圖</a>`:'';
   const more=list||photo?`<details><summary>${mv?'怎麼搭':'細節'}</summary>${list?`<${g.t?'ol':'ul'}>${list}</${g.t?'ol':'ul'}>`:''}${photo}</details>`:'';
-  return`<li id="s${key.replace(':','')}"><time>${time}</time><div class="stop c-${cat}">${tags?`<div class="tags">${tags}</div>`:''}<h4>${name}</h4><p>${desc}</p>${addr}${more||map?`<div class="row">${more}${map}</div>`:''}</div></li>`}).join('');
- $('dayBody').innerHTML=`<div class="dhead"><h3>1/${d} 週${w}　${title}</h3><div class="facts"><span>${d===13?'12:15 到桃園機場':s[0]}</span><span>帶 <b>${s[2]}</b></span></div></div><p class="legend"><span class="c-eat">吃飯</span><span class="c-go">交通</span><span class="c-pic">拍照景點</span><span class="c-buy">購物</span></p><ol class="tl">${li}</ol>${STAY[d]?`<div class="night"><span>今晚住</span><b>${STAY[d]}</b><a href="#flight" style="color:#fff;margin-left:auto">看地址</a></div>`:''}${note?`<details class="note"><summary>當天注意</summary><p>${note}</p></details>`:''}`;
+  return`<li id="s${key.replace(':','')}"><time>${time}</time><div class="stop c-${cat}">${tags?`<div class="tags">${tags}</div>`:''}<h4>${mn?`<span class="mn c-${cat}">${mn}</span>`:''}${name}</h4><p>${desc}</p>${addr}${more||map?`<div class="row">${more}${map}</div>`:''}</div></li>`}).join('');
+ $('dayBody').innerHTML=`<div class="dhead"><h3>1/${d} 週${w}　${title}</h3><div class="facts"><span>${d===13?'12:15 到桃園機場':s[0]}</span><span>帶 <b>${s[2]}</b></span></div></div><p class="legend"><span class="c-eat">吃飯</span><span class="c-go">交通</span><span class="c-pic">拍照景點</span><span class="c-buy">購物</span></p>${miniMap(d,rows,catOf)}<ol class="tl">${li}</ol>${STAY[d]?`<div class="night"><span>今晚住</span><b>${STAY[d]}</b><a href="#flight" style="color:#fff;margin-left:auto">看地址</a></div>`:''}${note?`<details class="note"><summary>當天注意</summary><p>${note}</p></details>`:''}`;
  showHome();
  if(now>=0){const cur=[...rows].reverse().find(r=>mins(r[0])<=now);if(cur)document.getElementById('s'+(d+'-'+cur[0]).replace(':',''))?.scrollIntoView({block:'center'})}
 }
