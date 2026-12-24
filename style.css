@@ -125,9 +125,3 @@ details.note{margin-top:12px}details.note summary{min-height:36px}details.note p
 .stop.picked{box-shadow:0 0 0 3px #c4450f;transition:box-shadow .2s}
 .stop.c-eat.picked{box-shadow:0 0 0 3px #e3a300}.stop.c-pic.picked{box-shadow:0 0 0 3px #3a9358}.stop.c-buy.picked{box-shadow:0 0 0 3px #f2602b}.stop.c-etc.picked{box-shadow:0 0 0 3px #a8968c}
 
-/* 路線圖預設收起 */
-details.routemap{margin:8px 0 2px}
-details.routemap>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;background:#f6f1ee;color:var(--deep);font-size:15px;list-style:none}
-details.routemap>summary::-webkit-details-marker{display:none}
-details.routemap>summary::before{content:"🗺️"}
-details.routemap[open]>summary{background:var(--pale)}
