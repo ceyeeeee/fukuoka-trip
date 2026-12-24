@@ -125,3 +125,4 @@ details.note{margin-top:12px}details.note summary{min-height:36px}details.note p
 .stop.picked{box-shadow:0 0 0 3px #c4450f;transition:box-shadow .2s}
 .stop.c-eat.picked{box-shadow:0 0 0 3px #e3a300}.stop.c-pic.picked{box-shadow:0 0 0 3px #3a9358}.stop.c-buy.picked{box-shadow:0 0 0 3px #f2602b}.stop.c-etc.picked{box-shadow:0 0 0 3px #a8968c}
 
+.stop .ex{margin:2px 0 8px}.stop .ex a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:18px;background:#fff;font-size:14px;text-decoration:none}.stop .ex a::before{content:'🖼️ ';margin-right:4px}

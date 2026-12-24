@@ -1,5 +1,5 @@
 // 福岡旅遊手冊：分頁、每日行程、行李清單。純靜態網站，清單和地址只存在各自的手機（localStorage）。
-import {PHOTO,PLAN,G,SUM,HOME_Q,MARK,BACK,MAP,LANDMARK,MAPNOTE} from './data.js?v=12241748';
+import {PHOTO,PLAN,G,SUM,HOME_Q,MARK,BACK,MAP,LANDMARK,MAPNOTE} from './data.js?v=12241756';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const ME=['阿QQ','阿蛋蛋'],DAYS=PLAN.map(x=>x[0]);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -61,7 +61,7 @@ function renderDay(){
  const li=rows.map((r,ri)=>{const [time,name,desc,q,kind=0]=r,key=d+'-'+time,g=G[key]||{},ph=PHOTO[key],mv=kind===2;
   const cat=catOf(r);
   const md=mv?MODE(r):'',tags=[md&&!name.includes(md)?`<span class="tag m">${md}</span>`:'',ph&&cat!=='pic'?'<span class="tag p">必拍</span>':''].join('');
-  const list=(g.t||g.p||[]).map(x=>`<li>${x}</li>`).join(''),photo=ph?`<p class="ph">📷 ${esc(ph[0])}</p><ul>${ph[1].map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
+  const list=(g.t||g.p||[]).map(x=>`<li>${x}</li>`).join(''),photo=ph?`<p class="ph">📷 ${esc(ph[0])}</p><ul>${ph[1].map(x=>`<li>${x}</li>`).join('')}</ul>${ph[2]?`<p class="ex"><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(ph[2])}" target="_blank" rel="noopener">看別人拍的範例照片</a></p>`:''}`:'';
   const addr=BACK.includes(key)?`<div class="say"><b class="addr"></b><p class="hint"></p></div>`:'';
   const map=q&&(q!==HOME_Q||info.home)?`<a class="map" href="${mapUrl(q===HOME_Q?info.home:q)}">地圖</a>`:'';
   const more=list||photo?`<details><summary>${mv?'怎麼搭':'細節'}</summary>${list?`<${g.t?'ol':'ul'}>${list}</${g.t?'ol':'ul'}>`:''}${photo}</details>`:'';
