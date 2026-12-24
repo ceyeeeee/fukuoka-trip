@@ -1,5 +1,5 @@
 // 福岡旅遊手冊：分頁、每日行程、行李清單。純靜態網站，清單和地址只存在各自的手機（localStorage）。
-import {PHOTO,PLAN,G,SUM,HOME_Q,MARK,BACK,MAP,LANDMARK,MAPNOTE} from './data.js?v=12241728';
+import {PHOTO,PLAN,G,SUM,HOME_Q,MARK,BACK,MAP,LANDMARK,MAPNOTE} from './data.js?v=12241732';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const ME=['阿QQ','阿蛋蛋'],DAYS=PLAN.map(x=>x[0]);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -46,20 +46,26 @@ function miniMap(d,rows,catOf){
  const dots=pts.map((p,i)=>{const c=CATC[catOf(p.r)]||CATC.etc,l=dl[i];return`<g class="pin" data-go="s${p.k.replace(':','')}" role="button" tabindex="0" aria-label="第 ${i+1} 站 ${esc(p.m[2])}"><circle cx="${p.x}" cy="${p.y}" r="17" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="8" fill="${c}"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" class="n">${i+1}</text>${l?`<text x="${l.x}" y="${l.y}" text-anchor="${l.anc}" class="lb">${esc(p.m[2])}</text>`:''}</g>`}).join('');
  return`<figure class="mini"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="今天各站的相對位置">${lm}<polyline points="${line}" fill="none" stroke="#c9b6ab" stroke-width="2" stroke-dasharray="4 4"/>${dots}</svg><figcaption>示意圖，只看方向和遠近${MAPNOTE[d]?`。${MAPNOTE[d]}`:''}</figcaption></figure>`;
 }
+
+// 相鄰兩站都不是交通卡、都有座標時，算概略走路時間（直線距離 ×1.2，每分鐘 80 公尺）
+const walkMin=(a,b)=>{const R=6371000,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,h=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))*1.2/80};
+function walkRow(prev,cur,d){const A=MAP[d+'-'+prev[0]],B=MAP[d+'-'+cur[0]];if(prev[4]===2||cur[4]===2||!A||!B)return'';
+ const m=walkMin(A,B),txt=m<=3?'就在旁邊，走路 1–3 分鐘':m>25?`走路約 ${Math.ceil(m/5)*5} 分鐘，也可以搭計程車`:`走路約 ${Math.ceil(m/5)*5} 分鐘`;
+ return`<li class="walk"><span></span><p>🚶 ${txt}</p></li>`}
 let day=null;
 function today(){const n=new Date();return n.getFullYear()===2027&&n.getMonth()===0&&DAYS.includes(n.getDate())?n.getDate():null}
 function dayBar(){$('dayBar').innerHTML=PLAN.map(([d,w,t])=>`<button type="button" role="tab" data-d="${d}" aria-selected="${d===day}">1/${d} 週${w}<small>${today()===d?'今天':t.split('、')[0]}</small></button>`).join('')}
 function renderDay(){
  const [d,w,title,rows,note]=PLAN.find(x=>x[0]===day),s=SUM[d],now=today()===day?new Date().getHours()*60+new Date().getMinutes():-1;
  const catOf=r=>{const n=r[1];return r[4]===2?'go':FOOD.test(n)?'eat':PHOTO[d+'-'+r[0]]?'pic':r[4]===1?'buy':'etc'};
- const li=rows.map(r=>{const [time,name,desc,q,kind=0]=r,key=d+'-'+time,g=G[key]||{},ph=PHOTO[key],mv=kind===2;
+ const li=rows.map((r,ri)=>{const [time,name,desc,q,kind=0]=r,key=d+'-'+time,g=G[key]||{},ph=PHOTO[key],mv=kind===2;
   const cat=catOf(r);
   const md=mv?MODE(r):'',tags=[md&&!name.includes(md)?`<span class="tag m">${md}</span>`:'',ph&&cat!=='pic'?'<span class="tag p">必拍</span>':''].join('');
   const list=(g.t||g.p||[]).map(x=>`<li>${x}</li>`).join(''),photo=ph?`<p class="ph">📷 ${esc(ph[0])}</p><ul>${ph[1].map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
   const addr=BACK.includes(key)?`<div class="say"><b class="addr"></b><p class="hint"></p></div>`:'';
   const map=q&&(q!==HOME_Q||info.home)?`<a class="map" href="${mapUrl(q===HOME_Q?info.home:q)}">地圖</a>`:'';
   const more=list||photo?`<details><summary>${mv?'怎麼搭':'細節'}</summary>${list?`<${g.t?'ol':'ul'}>${list}</${g.t?'ol':'ul'}>`:''}${photo}</details>`:'';
-  return`<li id="s${key.replace(':','')}"><time>${time}</time><div class="stop c-${cat}">${tags?`<div class="tags">${tags}</div>`:''}<h4>${name}</h4><p>${desc}</p>${addr}${more||map?`<div class="row">${more}${map}</div>`:''}</div></li>`}).join('');
+  return(ri?walkRow(rows[ri-1],r,d):'')+`<li id="s${key.replace(':','')}"><time>${time}</time><div class="stop c-${cat}">${tags?`<div class="tags">${tags}</div>`:''}<h4>${name}</h4><p>${desc}</p>${addr}${more||map?`<div class="row">${more}${map}</div>`:''}</div></li>`}).join('');
  $('dayBody').innerHTML=`<div class="dhead"><h3>1/${d} 週${w}　${title}</h3><div class="facts"><span>${d===13?'12:15 到桃園機場':s[0]}</span><span>帶 <b>${s[2]}</b></span></div></div><p class="legend"><span class="c-eat">吃飯</span><span class="c-go">交通</span><span class="c-pic">拍照景點</span><span class="c-buy">購物</span></p>${miniMap(d,rows,catOf)}<ol class="tl">${li}</ol>${STAY[d]?`<div class="night"><span>今晚住</span><b>${STAY[d]}</b><a href="#flight" style="color:#fff;margin-left:auto">看地址</a></div>`:''}${note?`<details class="note"><summary>當天注意</summary><p>${note}</p></details>`:''}`;
  showHome();
  if(now>=0){const cur=[...rows].reverse().find(r=>mins(r[0])<=now);if(cur)document.getElementById('s'+(d+'-'+cur[0]).replace(':',''))?.scrollIntoView({block:'center'})}
