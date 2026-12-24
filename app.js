@@ -1,5 +1,5 @@
 // 福岡旅遊手冊：分頁、每日行程、行李清單。純靜態網站，清單和地址只存在各自的手機（localStorage）。
-import {PHOTO,PLAN,G,SUM,HOME_Q,MARK,BACK,MAP,LANDMARK,MAPNOTE} from './data.js?v=12241721';
+import {PHOTO,PLAN,G,SUM,HOME_Q,MARK,BACK,MAP,LANDMARK,MAPNOTE} from './data.js?v=12241724';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const ME=['阿QQ','阿蛋蛋'],DAYS=PLAN.map(x=>x[0]);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -43,7 +43,7 @@ function miniMap(d,rows,catOf){
  const dl=pts.map(p=>put(p.x,p.y,p.m[2],12));
  const lm=LANDMARK.filter(([a,o])=>{const x=X(o),y=Y(a);return x>10&&x<W-10&&y>10&&y<H-10&&!pts.some(p=>Math.hypot(p.m[0]-a,p.m[1]-o)<0.0015)}).map(([a,o,t,w])=>{const x=X(o),y=Y(a);if(w){const l=put(x,y-4,t,11);return l?`<text x="${l.x}" y="${l.y}" text-anchor="${l.anc}" class="wt">${t}</text>`:''}const l=put(x,y,t,11);return`<rect x="${x-3.5}" y="${y-3.5}" width="7" height="7" fill="#cbbab1"/>${l?`<text x="${l.x}" y="${l.y}" text-anchor="${l.anc}" class="lm">${t}</text>`:''}`}).join('');
  const line=pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
- const dots=pts.map((p,i)=>{const c=CATC[catOf(p.r)]||CATC.etc,l=dl[i];return`<circle cx="${p.x}" cy="${p.y}" r="8" fill="${c}"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" class="n">${i+1}</text>${l?`<text x="${l.x}" y="${l.y}" text-anchor="${l.anc}" class="lb">${esc(p.m[2])}</text>`:''}`}).join('');
+ const dots=pts.map((p,i)=>{const c=CATC[catOf(p.r)]||CATC.etc,l=dl[i];return`<g class="pin" data-go="s${p.k.replace(':','')}" role="button" tabindex="0" aria-label="第 ${i+1} 站 ${esc(p.m[2])}"><circle cx="${p.x}" cy="${p.y}" r="17" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="8" fill="${c}"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" class="n">${i+1}</text>${l?`<text x="${l.x}" y="${l.y}" text-anchor="${l.anc}" class="lb">${esc(p.m[2])}</text>`:''}</g>`}).join('');
  return`<figure class="mini"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="今天各站的相對位置">${lm}<polyline points="${line}" fill="none" stroke="#c9b6ab" stroke-width="2" stroke-dasharray="4 4"/>${dots}</svg><figcaption>示意圖，只看方向和遠近${MAPNOTE[d]?`。${MAPNOTE[d]}`:''}</figcaption></figure>`;
 }
 let day=null;
@@ -64,6 +64,10 @@ function renderDay(){
  showHome();
  if(now>=0){const cur=[...rows].reverse().find(r=>mins(r[0])<=now);if(cur)document.getElementById('s'+(d+'-'+cur[0]).replace(':',''))?.scrollIntoView({block:'center'})}
 }
+// 點小地圖的號碼，跳到那張卡片並閃一下
+function goCard(id){const el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});const st=el.querySelector('.stop');if(st){st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash')}}
+$('dayBody').addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)goCard(g.dataset.go)});
+$('dayBody').addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goCard(g.dataset.go)}});
 function pickDay(d){day=d;store.set('fk-day',d);dayBar();renderDay()}
 $('dayBar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickDay(+b.dataset.d)});
 $('dayBar').addEventListener('keydown',e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const i=DAYS.indexOf(day)+(e.key==='ArrowRight'?1:-1);if(DAYS[i]){pickDay(DAYS[i]);$('dayBar').querySelector('[aria-selected=true]').focus()}});
