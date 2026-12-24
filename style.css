@@ -50,7 +50,6 @@ form label{display:block;font-weight:700;font-size:15px}
 .tl>li::before{content:"";position:absolute;left:25px;top:30px;bottom:0;border-left:2px dashed #f0c3ad}.tl>li:last-child::before{display:none}
 .tl time{font:700 17px/1.3 var(--disp);font-variant-numeric:tabular-nums;text-align:right;padding-top:12px}
 .stop{background:var(--pale);border-radius:16px;padding:11px 14px}
-.stop.mv{background:#fff;border:2px solid var(--line)}
 .stop h4{font-size:17px;margin:0}.stop>p{font-size:15px;color:var(--soft);margin:2px 0 0}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.tag{font:700 13px/1.7 var(--disp);border-radius:7px;padding:0 8px;background:#fff;color:var(--soft)}
 .tag.m{background:var(--ink);color:#fff}.tag.b{background:var(--or);color:#fff}.tag.p{background:#fff;color:var(--deep);border:1px solid #f0b79a}
@@ -91,7 +90,17 @@ button:disabled{opacity:.4;cursor:not-allowed}
 /* 精簡版卡片 */
 .stop .row{position:relative;min-height:40px;margin-top:2px}.stop .row details{margin-top:0}.stop .row summary{padding-right:80px}
 .stop .row .map{position:absolute;top:0;right:0;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;background:#fff;font-size:14px;font-weight:700;color:var(--deep);text-decoration:none}
-.stop.mv .row .map{background:var(--pale)}
 .stop .ph{font-weight:700;font-size:15px;margin:6px 0 0}
 .stop>p{white-space:normal}
 details.note{margin-top:12px}details.note summary{min-height:36px}details.note p{margin:0 0 4px}
+
+/* 分類底色：吃飯、交通、拍照、購物 */
+.stop{border-left:6px solid transparent}
+.stop.c-eat{background:#fff4d4;border-left-color:#e3a300}
+.stop.c-go{background:#edf2f8;border:0;border-left:6px solid #5f83ad}
+.stop.c-pic{background:#e6f4ea;border-left-color:#3a9358}
+.stop.c-buy{background:var(--pale);border-left-color:var(--or)}
+.stop.c-etc{background:var(--gray);border-left-color:#cbbab1}
+.stop.c-go .row .map,.stop .row .map{background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.legend span{font-size:13px;font-weight:700;padding:2px 10px 2px 8px;border-radius:8px;border-left:5px solid}
+.legend .c-eat{background:#fff4d4;border-color:#e3a300}.legend .c-go{background:#edf2f8;border-color:#5f83ad}.legend .c-pic{background:#e6f4ea;border-color:#3a9358}.legend .c-buy{background:var(--pale);border-color:var(--or)}

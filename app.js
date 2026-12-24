@@ -22,6 +22,7 @@ function showHome(){const a=info.home||'';document.querySelectorAll('.addr').for
 // ---------- 每日行程 ----------
 const MODE=r=>{const n=r[1];if(/計程車/.test(n))return'計程車';if(/新幹線/.test(n))return'新幹線';if(/渡輪/.test(n))return'渡輪';if(/巴士/.test(n))return'巴士';if(/起飛/.test(n))return'飛機';if(/機場|登機門/.test(n))return'機場';if(/宮地濱→/.test(n))return'步行或計程車';if(/福間站→/.test(n))return'計程車或巴士';return'電車'};
 const mins=t=>{const[h,m]=t.split(':');return h*60+ +m},dur=m=>m>=60?`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分`:''}`:`${m} 分`;
+const FOOD=/午餐|晚餐|下午茶|咖啡|拉麵|鰻魚|一蘭|MILKHALL|魚男|華味鳥/;
 const STAY={13:'民宿',14:'民宿',15:'民宿',16:'民宿',17:'民宿'};
 let day=null;
 function today(){const n=new Date();return n.getFullYear()===2027&&n.getMonth()===0&&DAYS.includes(n.getDate())?n.getDate():null}
@@ -29,13 +30,14 @@ function dayBar(){$('dayBar').innerHTML=PLAN.map(([d,w,t])=>`<button type="butto
 function renderDay(){
  const [d,w,title,rows,note]=PLAN.find(x=>x[0]===day),s=SUM[d],now=today()===day?new Date().getHours()*60+new Date().getMinutes():-1;
  const li=rows.map(r=>{const [time,name,desc,q,kind=0]=r,key=d+'-'+time,g=G[key]||{},ph=PHOTO[key],mv=kind===2;
-  const md=mv?MODE(r):'',tags=[md&&!name.includes(md)?`<span class="tag m">${md}</span>`:'',ph?'<span class="tag p">必拍</span>':''].join('');
+  const cat=mv?'go':FOOD.test(name)?'eat':ph?'pic':kind===1?'buy':'etc';
+  const md=mv?MODE(r):'',tags=[md&&!name.includes(md)?`<span class="tag m">${md}</span>`:'',ph&&cat!=='pic'?'<span class="tag p">必拍</span>':''].join('');
   const list=(g.t||g.p||[]).map(x=>`<li>${x}</li>`).join(''),photo=ph?`<p class="ph">📷 ${esc(ph[0])}</p><ul>${ph[1].map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
   const addr=BACK.includes(key)?`<div class="say"><b class="addr"></b><p class="hint"></p></div>`:'';
   const map=q&&(q!==HOME_Q||info.home)?`<a class="map" href="${mapUrl(q===HOME_Q?info.home:q)}">地圖</a>`:'';
   const more=list||photo?`<details><summary>${mv?'怎麼搭':'細節'}</summary>${list?`<${g.t?'ol':'ul'}>${list}</${g.t?'ol':'ul'}>`:''}${photo}</details>`:'';
-  return`<li id="s${key.replace(':','')}"><time>${time}</time><div class="stop${mv?' mv':''}">${tags?`<div class="tags">${tags}</div>`:''}<h4>${name}</h4><p>${desc}</p>${addr}${more||map?`<div class="row">${more}${map}</div>`:''}</div></li>`}).join('');
- $('dayBody').innerHTML=`<div class="dhead"><h3>1/${d} 週${w}　${title}</h3><div class="facts"><span>${d===13?'12:15 到桃園機場':s[0]}</span><span>帶 <b>${s[2]}</b></span></div></div><ol class="tl">${li}</ol>${STAY[d]?`<div class="night"><span>今晚住</span><b>${STAY[d]}</b><a href="#flight" style="color:#fff;margin-left:auto">看地址</a></div>`:''}${note?`<details class="note"><summary>當天注意</summary><p>${note}</p></details>`:''}`;
+  return`<li id="s${key.replace(':','')}"><time>${time}</time><div class="stop c-${cat}">${tags?`<div class="tags">${tags}</div>`:''}<h4>${name}</h4><p>${desc}</p>${addr}${more||map?`<div class="row">${more}${map}</div>`:''}</div></li>`}).join('');
+ $('dayBody').innerHTML=`<div class="dhead"><h3>1/${d} 週${w}　${title}</h3><div class="facts"><span>${d===13?'12:15 到桃園機場':s[0]}</span><span>帶 <b>${s[2]}</b></span></div></div><p class="legend"><span class="c-eat">吃飯</span><span class="c-go">交通</span><span class="c-pic">拍照景點</span><span class="c-buy">購物</span></p><ol class="tl">${li}</ol>${STAY[d]?`<div class="night"><span>今晚住</span><b>${STAY[d]}</b><a href="#flight" style="color:#fff;margin-left:auto">看地址</a></div>`:''}${note?`<details class="note"><summary>當天注意</summary><p>${note}</p></details>`:''}`;
  showHome();
  if(now>=0){const cur=[...rows].reverse().find(r=>mins(r[0])<=now);if(cur)document.getElementById('s'+(d+'-'+cur[0]).replace(':',''))?.scrollIntoView({block:'center'})}
 }
