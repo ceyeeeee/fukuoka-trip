@@ -87,3 +87,11 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;font-size:15px;paddi
 .tbdl li{color:#5b3a00}
 .sync .warn{color:#8a4a00}.sync button{min-height:40px;margin-left:6px;background:var(--deep);color:#fff;font-size:14px}.sync button[data-auth=out]{background:var(--gray);color:var(--ink)}.note button{min-height:40px;margin-left:6px;background:var(--deep);color:#fff}
 button:disabled{opacity:.4;cursor:not-allowed}
+
+/* 精簡版卡片 */
+.stop .row{position:relative;min-height:40px;margin-top:2px}.stop .row details{margin-top:0}.stop .row summary{padding-right:80px}
+.stop .row .map{position:absolute;top:0;right:0;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;background:#fff;font-size:14px;font-weight:700;color:var(--deep);text-decoration:none}
+.stop.mv .row .map{background:var(--pale)}
+.stop .ph{font-weight:700;font-size:15px;margin:6px 0 0}
+.stop>p{white-space:normal}
+details.note{margin-top:12px}details.note summary{min-height:36px}details.note p{margin:0 0 4px}
