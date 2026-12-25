@@ -1,5 +1,5 @@
 // 福岡旅遊手冊：分頁、每日行程、行李清單。純靜態網站，清單和地址只存在各自的手機（localStorage）。
-import {PHOTO,PLAN,G,SUM,HOME_Q,MARK,BACK,MAP,LANDMARK,MAPNOTE} from './data.js?v=12250807';
+import {PHOTO,PLAN,G,SUM,HOME_Q,MARK,BACK,MAP,LANDMARK,MAPNOTE} from './data.js?v=12250818';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const ME=['阿QQ','阿蛋蛋'],DAYS=PLAN.map(x=>x[0]);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -22,7 +22,7 @@ function showHome(){const a=info.home||'';document.querySelectorAll('.addr').for
 // ---------- 每日行程 ----------
 const MODE=r=>{const n=r[1];if(/計程車/.test(n))return'計程車';if(/新幹線/.test(n))return'新幹線';if(/渡輪/.test(n))return'渡輪';if(/巴士/.test(n))return'巴士';if(/起飛/.test(n))return'飛機';if(/機場|登機門/.test(n))return'機場';if(/宮地濱→/.test(n))return'步行或計程車';if(/福間站→/.test(n))return'計程車或巴士';return'電車'};
 const mins=t=>{const[h,m]=t.split(':');return h*60+ +m},dur=m=>m>=60?`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分`:''}`:`${m} 分`;
-const FOOD=/早餐|午餐|晚餐|下午茶|點心|咖啡|拉麵|鰻魚|一蘭|MILKHALL|華味鳥|天ぷら/;
+const FOOD=/早餐|午餐|晚餐|下午茶|點心|咖啡|拉麵|鰻魚|一蘭|MILKHALL|華味鳥|天ぷら|石原牛|小吃/;
 const STAY={13:'民宿',14:'民宿',15:'民宿',16:'民宿',17:'民宿'};
 
 // ---------- 每日小地圖（示意圖，不載入外部地圖） ----------
